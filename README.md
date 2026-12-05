@@ -112,7 +112,19 @@ cd app-conf-project-pcpulse
 
 Остановка: Ctrl+C или `docker compose down`.
 
-Удаление вместе с данными базы: `docker compose down -v`.
+### Смена пароля существующей базы
+
+`POSTGRES_PASSWORD` задаёт пароль при первом запуске с пустым томом. Если том `pgdata` уже создан, изменение `.env` само по себе не меняет пароль в PostgreSQL. При несовпадении паролей база может отображаться как `healthy`, а `/health` вернёт HTTP 503.
+
+Чтобы сохранить данные, при запущенном сервисе `db` откройте `psql`:
+
+```powershell
+docker compose exec db psql -U postgres -d app
+```
+
+В `psql` выполните `\password postgres`, дважды введите новый пароль из латинских букв и цифр и выйдите командой `\q`. Укажите тот же пароль в `POSTGRES_PASSWORD` в файле `.env`, затем выполните `docker compose up -d` и проверьте, что `/health` снова возвращает HTTP 200.
+
+Для чистого старта тестовой базы выполните `docker compose down -v`, затем `docker compose up --build`. Команда `docker compose down -v` удаляет том `pgdata` и все данные в нём.
 
 ## Локальная разработка без Docker
 
